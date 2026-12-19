@@ -1,0 +1,6 @@
+{
+  "name": "forklinx",
+  "description": "Rehearse the future before you commit. An interactive causal consequence simulator, adversarial pre-mortem lab, and stakeholder rehearsal studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
