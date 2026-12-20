@@ -3,19 +3,77 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>forklinx — Reality Rehearsal &amp; Second-Order Consequence Studio</title>
-    <meta name="description" content="Rehearse the future before you commit. An interactive causal consequence simulator, adversarial pre-mortem lab, and stakeholder rehearsal studio." />
-    <meta property="og:title" content="forklinx — Reality Rehearsal &amp; Second-Order Consequence Studio" />
-    <meta property="og:description" content="Rehearse the future before you commit. An interactive causal consequence simulator, adversarial pre-mortem lab, and stakeholder rehearsal studio." />
+    <title>forklinx — Map Second-Order Consequences Before You Commit</title>
+    <meta
+      name="description"
+      content="Second-order decision simulator: compare 3 divergent timelines, run failure pre-mortems, adjust assumptions, and rehearse tough talks before you commit."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#070C18" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+
+    <!-- OpenGraph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="forklinx" />
+    <meta property="og:title" content="forklinx — Map Second-Order Consequences Before You Commit" />
+    <meta
+      property="og:description"
+      content="Second-order decision simulator: compare 3 divergent timelines, run failure pre-mortems, adjust assumptions, and rehearse tough talks before you commit."
+    />
+    <meta property="og:image" content="/src/assets/images/hero_decision_atrium_1797790080404.jpg" />
+
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="forklinx — Map Second-Order Consequences Before You Commit" />
+    <meta
+      name="twitter:description"
+      content="Second-order decision simulator: compare 3 divergent timelines, run failure pre-mortems, adjust assumptions, and rehearse tough talks before you commit."
+    />
+    <meta name="twitter:image" content="/src/assets/images/hero_decision_atrium_1797790080404.jpg" />
+
+    <!-- Performance: preconnect fonts & preload optimized hero LCP image -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      rel="preload"
+      as="image"
+      href="/src/assets/images/hero_decision_atrium_1797790080404.jpg"
+      fetchpriority="high"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Schema.org JSON-LD -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "forklinx",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "All",
+            "description": "An interactive second-order decision simulator, adversarial pre-mortem lab, stakeholder rehearsal room, and outcome calibration workspace.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "Organization",
+            "name": "forklinx",
+            "description": "An independent second-order decision simulator helping founders, operators, and individuals rehearse high-stakes choices before committing."
+          }
+        ]
+      }
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-700 selection:text-white">
+  <body class="bg-[#eef2f6] text-slate-900 antialiased selection:bg-blue-700 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

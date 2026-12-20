@@ -25,11 +25,26 @@ const HORIZONS: Array<{ id: HorizonId; label: string; sublabel: string }> = [
 
 const REVERSIBILITY_META: Record<
   Reversibility,
-  { label: string; textClass: string; Icon: typeof RotateCcw }
+  { label: string; textClass: string; topBorderClass: string; Icon: typeof RotateCcw }
 > = {
-  reversible: { label: 'Reversible', textClass: 'text-emerald-700', Icon: RotateCcw },
-  partial: { label: 'Partial Lock-in', textClass: 'text-amber-700', Icon: GitBranch },
-  irreversible: { label: 'One-Way Door', textClass: 'text-rose-700', Icon: Lock },
+  reversible: {
+    label: 'Reversible',
+    textClass: 'text-emerald-700',
+    topBorderClass: 'border-t-emerald-600',
+    Icon: RotateCcw,
+  },
+  partial: {
+    label: 'Partial Lock-in',
+    textClass: 'text-amber-700',
+    topBorderClass: 'border-t-amber-500',
+    Icon: GitBranch,
+  },
+  irreversible: {
+    label: 'One-Way Door',
+    textClass: 'text-rose-700',
+    topBorderClass: 'border-t-rose-600',
+    Icon: Lock,
+  },
 };
 
 export function CausalCanvas({
@@ -43,14 +58,14 @@ export function CausalCanvas({
   return (
     <div
       data-testid="causal-canvas"
-      className="cartographic-grid relative overflow-x-auto rounded-xl border border-slate-200 bg-white p-4"
+      className="cartographic-grid relative overflow-x-auto rounded-xl border border-slate-200 bg-white p-5"
     >
       <div className="min-w-[660px]">
         {/* Column Horizon Header */}
-        <div className="mb-4 grid grid-cols-[152px_repeat(3,minmax(0,1fr))] items-end gap-3 border-b border-slate-200 pb-3">
+        <div className="mb-4 grid grid-cols-[164px_repeat(3,minmax(0,1fr))] items-end gap-4 border-b border-slate-200 pb-3.5">
           <div>
-            <div className="text-xs font-medium text-slate-500">Decision Origin</div>
-            <div className="mt-0.5 line-clamp-1 text-sm font-semibold text-slate-900">
+            <div className="text-xs font-medium text-slate-600">Decision Origin</div>
+            <div className="mt-0.5 line-clamp-1 font-display text-sm font-bold text-slate-900">
               {dilemmaTitle}
             </div>
           </div>
@@ -59,7 +74,7 @@ export function CausalCanvas({
               <div className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
                 {horizon.label}
               </div>
-              <div className="mt-0.5 truncate text-xs text-slate-500">{horizon.sublabel}</div>
+              <div className="mt-0.5 truncate text-xs text-slate-600">{horizon.sublabel}</div>
             </div>
           ))}
         </div>
@@ -74,25 +89,25 @@ export function CausalCanvas({
               <div
                 key={branch.id}
                 data-testid={`branch-row-${branch.id}`}
-                className={`relative grid grid-cols-[152px_repeat(3,minmax(0,1fr))] items-stretch gap-3 rounded-xl border p-3 transition-colors ${
+                className={`relative grid grid-cols-[164px_repeat(3,minmax(0,1fr))] items-stretch gap-4 rounded-xl border p-3.5 transition-colors ${
                   isRecommended
-                    ? 'border-blue-700/40 bg-blue-50/35'
-                    : 'border-slate-200 bg-slate-50/50'
+                    ? 'border-blue-700/45 bg-blue-50/40'
+                    : 'border-slate-200 bg-slate-50/60'
                 }`}
               >
                 {/* Branch Origin Column */}
-                <div className="flex flex-col justify-between pr-2">
+                <div className="flex flex-col justify-between pr-1">
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                      <span>{branch.stance}</span>
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
+                      <span className="font-medium">{branch.stance}</span>
                       {isRecommended && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-blue-700">Optimal</span>
+                          <span className="font-semibold text-blue-700">Leading</span>
                         </>
                       )}
                     </div>
-                    <h3 className="mt-1 font-display text-sm font-semibold leading-snug text-slate-900">
+                    <h3 className="mt-1 font-display text-base font-bold leading-snug text-slate-900">
                       {branch.label}
                     </h3>
                     <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-600">
@@ -101,16 +116,16 @@ export function CausalCanvas({
                   </div>
 
                   {metrics && (
-                    <div className="mt-3 flex items-baseline justify-between border-t border-slate-200/80 pt-2.5">
-                      <span className="text-xs text-slate-500">Viability</span>
+                    <div className="mt-4 flex items-baseline justify-between border-t border-slate-200/80 pt-2.5">
+                      <span className="text-xs font-medium text-slate-600">Viability</span>
                       <span
                         data-testid={`viability-${branch.id}`}
-                        className={`font-mono text-base font-semibold tabular-nums ${
+                        className={`font-mono text-xl font-bold tabular-nums ${
                           isRecommended ? 'text-blue-700' : 'text-slate-900'
                         }`}
                       >
                         {metrics.viabilityScore}
-                        <span className="ml-0.5 text-xs font-normal text-slate-400">/100</span>
+                        <span className="ml-0.5 text-xs font-normal text-slate-500">/100</span>
                       </span>
                     </div>
                   )}
@@ -123,7 +138,7 @@ export function CausalCanvas({
                     return (
                       <div
                         key={horizon.id}
-                        className="rounded-lg border border-dashed border-slate-200 bg-white/60 p-3 text-xs text-slate-400"
+                        className="rounded-lg border border-dashed border-slate-300 bg-white/60 p-3 text-xs text-slate-600"
                       >
                         No milestone mapped
                       </div>
@@ -140,7 +155,7 @@ export function CausalCanvas({
                       {hIdx > 0 && (
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute -left-3.5 top-1/2 -translate-y-1/2 text-slate-300"
+                          className="pointer-events-none absolute -left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                         >
                           <ArrowRight className="h-3.5 w-3.5" />
                         </div>
@@ -152,10 +167,12 @@ export function CausalCanvas({
                         data-testid={`node-${node.id}`}
                         aria-pressed={isSelected}
                         aria-label={`${branch.label} ${horizon.label}: ${node.title}, ${liveProb}% probability`}
-                        className={`group flex w-full flex-col justify-between rounded-lg border p-3.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                        className={`group flex w-full flex-col justify-between rounded-lg border border-t-2 p-3.5 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                          revMeta.topBorderClass
+                        } ${
                           isSelected
-                            ? 'border-blue-700 bg-white ring-1 ring-blue-700 shadow-sm'
-                            : 'border-slate-200 bg-white hover:border-slate-400'
+                            ? 'border-x-slate-900 border-b-slate-900 bg-white shadow-md ring-1 ring-slate-900'
+                            : 'border-x-slate-200 border-b-slate-200 bg-white hover:-translate-y-0.5 hover:border-x-slate-400 hover:border-b-slate-400 hover:shadow-sm'
                         }`}
                       >
                         <div>
@@ -168,13 +185,13 @@ export function CausalCanvas({
                             </span>
                             <span
                               data-testid={`prob-${node.id}`}
-                              className="font-mono font-semibold text-slate-900 tabular-nums"
+                              className="font-mono text-base font-bold text-slate-900 tabular-nums"
                             >
                               {liveProb}%
                             </span>
                           </div>
 
-                          <div className="mt-2 text-sm font-semibold leading-snug text-slate-900 group-hover:text-blue-700 transition-colors">
+                          <div className="mt-2 font-display text-sm font-bold leading-snug text-slate-900 group-hover:text-blue-700 transition-colors">
                             {node.title}
                           </div>
 
@@ -183,9 +200,9 @@ export function CausalCanvas({
                           </p>
                         </div>
 
-                        <div className="mt-3 border-t border-slate-100 pt-2 text-[11px] leading-snug text-slate-500">
+                        <div className="mt-3 border-t border-slate-100 pt-2 text-xs leading-snug text-slate-600">
                           {node.tone === 'critical' && (
-                            <span className="mr-1 inline-flex items-center gap-0.5 font-medium text-rose-700">
+                            <span className="mr-1 inline-flex items-center gap-0.5 font-semibold text-rose-700">
                               <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                               Risk ripple:
                             </span>

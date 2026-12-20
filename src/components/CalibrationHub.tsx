@@ -8,6 +8,7 @@ interface CalibrationHubProps {
   onToggleTripwire: (entryId: string, tripwireId: string) => void;
   onResolveEntry: (entryId: string, actualScore: number, reflection: string) => void;
   onOpenSimulator: (scenarioId: string) => void;
+  onGoToSimulator: () => void;
 }
 
 export function CalibrationHub({
@@ -15,6 +16,7 @@ export function CalibrationHub({
   onToggleTripwire,
   onResolveEntry,
   onOpenSimulator,
+  onGoToSimulator,
 }: CalibrationHubProps) {
   const stats = computeCalibrationStats(entries);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
@@ -26,60 +28,67 @@ export function CalibrationHub({
   );
 
   return (
-    <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
-      <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="max-w-2xl">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900">
-            Foresight Calibration Loop
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Track real-world commitments, monitor early warning tripwires, and compare your predicted viability against actual outcomes.
-          </p>
-        </div>
+    <main id="main-content" className="flex-1">
+      <section className="obsidian-grid bg-[#070C18] text-white">
+        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-xs font-medium text-sky-300">Outcome tracking</p>
+            <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl [text-wrap:balance]">
+              Decision Calibration: Compare Predictions Against Real Outcomes
+            </h1>
+            <p className="mt-3 text-base leading-relaxed text-slate-300">
+              For operators and decision-makers tracking judgment over time: log real 30-day outcomes, check early warning tripwires, and spot optimism or caution bias in your forecasts.
+            </p>
+            <p className="mt-2 text-xs text-slate-300">
+              Calibration logs stay private to your browser &amp; workspace · No external sharing or public leaderboard.
+            </p>
+          </div>
 
-        {/* 4-Column KPI Strip */}
-        <div className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-200 pt-5 lg:grid-cols-4">
-          <div>
-            <div className="text-xs text-slate-500">Committed Forks</div>
-            <div className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {stats.totalCommitted}
+          {/* 4-Column Executive KPI Strip */}
+          <div className="mt-8 grid grid-cols-2 gap-6 border-t border-white/15 pt-7 lg:grid-cols-4">
+            <div>
+              <div className="text-xs text-slate-300">Committed Forks</div>
+              <div className="mt-1.5 font-mono text-3xl font-bold text-white tabular-nums">
+                {stats.totalCommitted}
+              </div>
             </div>
-          </div>
-          <div>
-            <div className="text-xs text-slate-500">Resolved Checkpoints</div>
-            <div className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {stats.resolvedCount}
+            <div>
+              <div className="text-xs text-slate-300">Resolved Checkpoints</div>
+              <div className="mt-1.5 font-mono text-3xl font-bold text-white tabular-nums">
+                {stats.resolvedCount}
+              </div>
             </div>
-          </div>
-          <div>
-            <div className="text-xs text-slate-500">Tripwire Monitoring</div>
-            <div className="mt-1 font-mono text-2xl font-semibold text-blue-700 tabular-nums">
-              {stats.tripwireCheckRate}%
+            <div>
+              <div className="text-xs text-slate-300">Tripwire Monitoring</div>
+              <div className="mt-1.5 font-mono text-3xl font-bold text-sky-300 tabular-nums">
+                {stats.tripwireCheckRate}%
+              </div>
             </div>
-          </div>
-          <div>
-            <div className="text-xs text-slate-500">Prediction Bias</div>
-            <div className="mt-1 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {stats.optimismBias === null
-                ? 'Pending'
-                : stats.optimismBias > 0
-                  ? `+${stats.optimismBias} pts`
-                  : `${stats.optimismBias} pts`}
-            </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">
-              {stats.optimismBias === null
-                ? 'Resolve 1 checkpoint to measure'
-                : stats.optimismBias > 4
-                  ? 'Slightly optimistic vs reality'
-                  : stats.optimismBias < -4
-                    ? 'Slightly conservative vs reality'
-                    : 'Well calibrated'}
+            <div>
+              <div className="text-xs text-slate-300">Prediction Bias</div>
+              <div className="mt-1.5 font-mono text-3xl font-bold text-white tabular-nums">
+                {stats.optimismBias === null
+                  ? 'Pending'
+                  : stats.optimismBias > 0
+                    ? `+${stats.optimismBias} pts`
+                    : `${stats.optimismBias} pts`}
+              </div>
+              <div className="mt-1 text-xs text-slate-300">
+                {stats.optimismBias === null
+                  ? 'Resolve 1 checkpoint to measure'
+                  : stats.optimismBias > 4
+                    ? 'Slightly optimistic vs reality'
+                    : stats.optimismBias < -4
+                      ? 'Slightly conservative vs reality'
+                      : 'Well calibrated'}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         {/* Left: Committed Decisions List */}
         <section aria-label="Committed decisions" className="space-y-4">
           {entries.length === 0 ? (
@@ -91,6 +100,13 @@ export function CalibrationHub({
               <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-600">
                 Commit to a branch inside the Simulator to lock in your predicted score and monitor early warning tripwires over time.
               </p>
+              <button
+                type="button"
+                onClick={onGoToSimulator}
+                className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 cursor-pointer"
+              >
+                Open Simulator to Commit a Path
+              </button>
             </div>
           ) : (
             entries.map((entry) => {
@@ -126,14 +142,14 @@ export function CalibrationHub({
 
                     <div className="flex items-center gap-5 shrink-0">
                       <div className="text-right">
-                        <div className="text-[11px] text-slate-500">Predicted</div>
+                        <div className="text-xs text-slate-600">Predicted</div>
                         <div className="font-mono text-lg font-semibold text-slate-900 tabular-nums">
                           {entry.predictedViability}
                         </div>
                       </div>
                       {typeof entry.actualOutcomeScore === 'number' && (
                         <div className="text-right">
-                          <div className="text-[11px] text-slate-500">Actual</div>
+                          <div className="text-xs text-slate-600">Actual</div>
                           <div className="font-mono text-lg font-semibold text-blue-700 tabular-nums">
                             {entry.actualOutcomeScore}
                           </div>
@@ -163,7 +179,7 @@ export function CalibrationHub({
                                 />
                               ) : (
                                 <Square
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400"
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500"
                                   aria-hidden="true"
                                 />
                               )}
@@ -308,7 +324,7 @@ export function CalibrationHub({
                       x={26}
                       y={y + 3}
                       textAnchor="end"
-                      className="fill-slate-400 font-mono text-[9px]"
+                      className="fill-slate-600 font-mono text-[10px]"
                     >
                       {val}
                     </text>
@@ -316,7 +332,7 @@ export function CalibrationHub({
                       x={x}
                       y={202}
                       textAnchor="middle"
-                      className="fill-slate-400 font-mono text-[9px]"
+                      className="fill-slate-600 font-mono text-[10px]"
                     >
                       {val}
                     </text>
@@ -357,13 +373,14 @@ export function CalibrationHub({
                 x={136}
                 y={216}
                 textAnchor="middle"
-                className="fill-slate-500 text-[9px] font-medium"
+                className="fill-slate-600 text-[11px] font-medium"
               >
                 Predicted Viability
               </text>
             </svg>
           </div>
         </aside>
+        </div>
       </div>
     </main>
   );

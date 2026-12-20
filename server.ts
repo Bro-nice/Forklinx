@@ -1,4 +1,6 @@
 import express from 'express';
+import compression from 'compression';
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import dotenv from 'dotenv';
@@ -12,9 +14,19 @@ const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.cwd(), '.forkline-data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
 
+interface FeedbackEntry {
+  id: string;
+  name: string;
+  email: string;
+  topic: 'Support' | 'Bug Report' | 'Feature Request' | 'Privacy Question';
+  message: string;
+  createdAt: string;
+}
+
 interface PersistedStore {
   scenarios: Scenario[];
   calibrations: CalibrationEntry[];
+  feedback: FeedbackEntry[];
 }
 
 async function readStore(): Promise<PersistedStore> {
@@ -24,9 +36,10 @@ async function readStore(): Promise<PersistedStore> {
     return {
       scenarios: Array.isArray(parsed.scenarios) ? parsed.scenarios : [],
       calibrations: Array.isArray(parsed.calibrations) ? parsed.calibrations : [],
+      feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
     };
   } catch {
-    return { scenarios: [], calibrations: [] };
+    return { scenarios: [], calibrations: [], feedback: [] };
   }
 }
 
@@ -287,10 +300,46 @@ const REHEARSE_SCHEMA = {
 
 async function startServer(): Promise<void> {
   const app = express();
+  app.use(compression());
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, geminiConfigured: Boolean(process.env.GEMINI_API_KEY) });
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    const rawBase = process.env.APP_URL || `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
+    const baseUrl = rawBase.replace(/\/+$/, '');
+    res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`);
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const rawBase = process.env.APP_URL || `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
+    const baseUrl = rawBase.replace(/\/+$/, '');
+    const escapeXml = (str: string) =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    const lastmod = new Date().toISOString().slice(0, 10);
+    const urls = [
+      { loc: `${baseUrl}/`, priority: '1.0' },
+      { loc: `${baseUrl}/atlas`, priority: '0.8' },
+      { loc: `${baseUrl}/rehearsal`, priority: '0.8' },
+      { loc: `${baseUrl}/calibration`, priority: '0.7' },
+    ];
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...urls.map(
+        (u) =>
+          `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`,
+      ),
+      '</urlset>',
+    ].join('\n');
+    res.type('application/xml').send(xml);
   });
 
   app.get('/api/state', async (_req, res) => {
@@ -360,6 +409,50 @@ async function startServer(): Promise<void> {
       res.json({ entry: store.calibrations[idx] });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to update calibration entry.' });
+    }
+  });
+
+  app.post('/api/feedback', async (req, res) => {
+    try {
+      const { name, email, topic, message } = req.body as {
+        name?: string;
+        email?: string;
+        topic?: string;
+        message?: string;
+      };
+      const cleanName = typeof name === 'string' ? name.trim().slice(0, 120) : '';
+      const cleanEmail = typeof email === 'string' ? email.trim().slice(0, 180) : '';
+      const cleanMessage = typeof message === 'string' ? message.trim().slice(0, 2000) : '';
+      const validTopics = ['Support', 'Bug Report', 'Feature Request', 'Privacy Question'] as const;
+      const cleanTopic = validTopics.includes(topic as (typeof validTopics)[number])
+        ? (topic as FeedbackEntry['topic'])
+        : 'Support';
+
+      if (cleanMessage.length < 10) {
+        res.status(400).json({ error: 'Please include at least 10 characters in your message.' });
+        return;
+      }
+      if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        res.status(400).json({ error: 'Please enter a valid email address or leave it blank.' });
+        return;
+      }
+
+      const entry: FeedbackEntry = {
+        id: `fb_${Date.now().toString(36)}`,
+        name: cleanName || 'Anonymous',
+        email: cleanEmail,
+        topic: cleanTopic,
+        message: cleanMessage,
+        createdAt: new Date().toISOString(),
+      };
+
+      const store = await readStore();
+      store.feedback = [entry, ...store.feedback].slice(0, 200);
+      await writeStore(store);
+
+      res.status(201).json({ ok: true, id: entry.id });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to save message.' });
     }
   });
 
@@ -544,10 +637,28 @@ async function startServer(): Promise<void> {
     }
   });
 
-  if (process.env.NODE_ENV === 'production') {
-    const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+  const distDir = path.resolve(process.cwd(), 'dist');
+  const hasDistBuild = existsSync(path.join(distDir, 'index.html'));
+  const serveBuiltAssets =
+    process.env.NODE_ENV === 'production' ||
+    (hasDistBuild && process.env.NODE_ENV !== 'development');
+
+  if (serveBuiltAssets) {
+    app.use(
+      express.static(distDir, {
+        maxAge: '7d',
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      }),
+    );
+    app.get('/api/*', (_req, res) => {
+      res.status(404).json({ error: 'API endpoint not found.' });
+    });
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {

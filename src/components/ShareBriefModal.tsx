@@ -68,14 +68,14 @@ export function ShareBriefModal({
               Share Decision Brief
             </h2>
             <p className="mt-1 text-xs text-slate-600">
-              Send a live snapshot of your causal graph and slider assumptions so a co-founder, mentor, or partner can test-drive the same fork.
+              Send a live snapshot of your causal graph and slider assumptions so a co-founder, mentor, or partner can test-drive the same fork. Links embed the snapshot directly in the URL—only share with people you trust.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close share dialog"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -137,7 +137,7 @@ export function ShareBriefModal({
                 )}
               </button>
             </div>
-            <pre className="mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] leading-relaxed text-slate-700">
+            <pre className="mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-700">
               {markdownBrief}
             </pre>
           </div>

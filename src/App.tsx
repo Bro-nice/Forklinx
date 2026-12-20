@@ -6,6 +6,7 @@ import { ScenarioAtlas } from './components/ScenarioAtlas';
 import { ShareBriefModal } from './components/ShareBriefModal';
 import { SimulatorWorkspace } from './components/SimulatorWorkspace';
 import { TopBar, type WorkspaceView } from './components/TopBar';
+import { TrustModal, type TrustSection } from './components/TrustModal';
 import { SEED_CALIBRATIONS, SEED_SCENARIOS } from './data/seedScenarios';
 import {
   decodeShareBrief,
@@ -26,6 +27,44 @@ const STORAGE_KEYS = {
   activeScenarioId: 'forkline_active_scenario_v1',
 };
 
+const VIEW_SEO: Record<WorkspaceView, { title: string; description: string }> = {
+  simulator: {
+    title: 'forklinx — Map Second-Order Consequences Before You Commit',
+    description:
+      'Compare 3 divergent timelines, stress-test assumptions, run pre-mortems, and rehearse tough conversations before committing with forklinx.',
+  },
+  atlas: {
+    title: 'Scenario Atlas — Pre-Built Decision Models | forklinx',
+    description:
+      'Browse high-stakes decision models across career, strategy, relocation, and tough conversations—or reopen your custom forks anytime in forklinx.',
+  },
+  rehearsal: {
+    title: 'Rehearsal Room — Practice Tough Conversations | forklinx',
+    description:
+      'Practice negotiations, founder talks, and upward feedback against realistic stakeholder pushback with live coaching on clarity, leverage, and rapport.',
+  },
+  calibration: {
+    title: 'Calibration Log — Track Decision Accuracy | forklinx',
+    description:
+      'Track committed decisions, monitor early warning tripwires, and compare predicted viability against real 30-day outcomes to measure forecast bias.',
+  },
+};
+
+const VIEW_PATHS: Record<WorkspaceView, string> = {
+  simulator: '/',
+  atlas: '/atlas',
+  rehearsal: '/rehearsal',
+  calibration: '/calibration',
+};
+
+function pathToView(pathname: string): WorkspaceView {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/atlas') return 'atlas';
+  if (clean === '/rehearsal') return 'rehearsal';
+  if (clean === '/calibration') return 'calibration';
+  return 'simulator';
+}
+
 function loadJson<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -36,7 +75,9 @@ function loadJson<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<WorkspaceView>('simulator');
+  const [activeView, setActiveView] = useState<WorkspaceView>(() =>
+    pathToView(window.location.pathname),
+  );
   const [customScenarios, setCustomScenarios] = useState<Scenario[]>(() =>
     loadJson<Scenario[]>(STORAGE_KEYS.scenarios, []),
   );
@@ -55,6 +96,7 @@ export default function App() {
   const [selectedNodeId, setSelectedNodeId] = useState<string>('');
   const [isNewSimOpen, setIsNewSimOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [trustSection, setTrustSection] = useState<TrustSection | null>(null);
   const [commitNotice, setCommitNotice] = useState<string | null>(null);
 
   // Merge custom user scenarios + seeded curated scenarios (deduplicated by id)
@@ -136,6 +178,43 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.activeScenarioId, JSON.stringify(activeScenarioId));
   }, [activeScenarioId]);
+
+  // Keep per-view SEO metadata and canonical URL in sync
+  useEffect(() => {
+    const seo = VIEW_SEO[activeView];
+    document.title = seo.title;
+
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', content);
+    };
+
+    setMeta('meta[name="description"]', seo.description);
+    setMeta('meta[property="og:title"]', seo.title);
+    setMeta('meta[property="og:description"]', seo.description);
+    setMeta('meta[name="twitter:title"]', seo.title);
+    setMeta('meta[name="twitter:description"]', seo.description);
+
+    const canonicalUrl = `${window.location.origin}${VIEW_PATHS[activeView]}`;
+    if (window.location.pathname !== VIEW_PATHS[activeView] && !window.location.hash.startsWith('#brief=')) {
+      window.history.pushState({ view: activeView }, '', VIEW_PATHS[activeView]);
+    }
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', canonicalUrl);
+  }, [activeView]);
+
+  useEffect(() => {
+    function handlePopState() {
+      setActiveView(pathToView(window.location.pathname));
+    }
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   function handleSelectScenario(scenarioId: string) {
     setActiveScenarioId(scenarioId);
@@ -265,7 +344,13 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#eef2f6] text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-950 focus:shadow-lg focus:ring-2 focus:ring-blue-700"
+      >
+        Skip to main content
+      </a>
       <TopBar
         activeView={activeView}
         onNavigate={setActiveView}
@@ -273,9 +358,9 @@ export default function App() {
       />
 
       {commitNotice && (
-        <div className="border-b border-blue-200 bg-blue-50 px-4 py-2.5 sm:px-6">
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 text-xs">
-            <span className="font-medium text-blue-900">{commitNotice}</span>
+        <div className="border-b border-blue-800/30 bg-blue-700 px-4 py-2.5 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 text-xs text-white">
+            <span className="font-medium">{commitNotice}</span>
             <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
@@ -283,14 +368,14 @@ export default function App() {
                   setCommitNotice(null);
                   setActiveView('calibration');
                 }}
-                className="font-semibold text-blue-700 hover:underline cursor-pointer whitespace-nowrap"
+                className="font-semibold text-white underline underline-offset-2 hover:text-sky-100 cursor-pointer whitespace-nowrap"
               >
                 Open Calibration
               </button>
               <button
                 type="button"
                 onClick={() => setCommitNotice(null)}
-                className="text-slate-500 hover:text-slate-900 cursor-pointer whitespace-nowrap"
+                className="text-blue-100 hover:text-white cursor-pointer whitespace-nowrap"
               >
                 Dismiss
               </button>
@@ -314,6 +399,9 @@ export default function App() {
           onCommitBranch={handleCommitBranch}
           onOpenShare={() => setIsShareOpen(true)}
           onStartRehearsal={() => setActiveView('rehearsal')}
+          onOpenNewSimulation={() => setIsNewSimOpen(true)}
+          onOpenAtlas={() => setActiveView('atlas')}
+          onOpenTrustSection={setTrustSection}
         />
       )}
 
@@ -341,6 +429,7 @@ export default function App() {
             handleSelectScenario(id);
             setActiveView('simulator');
           }}
+          onGoToSimulator={() => setActiveView('simulator')}
         />
       )}
 
@@ -356,6 +445,135 @@ export default function App() {
         sliderValues={activeSliderValues}
         onClose={() => setIsShareOpen(false)}
       />
+
+      <TrustModal
+        activeSection={trustSection}
+        onSelectSection={setTrustSection}
+        onClose={() => setTrustSection(null)}
+      />
+
+      <footer
+        itemScope
+        itemType="https://schema.org/Organization"
+        className="mt-auto border-t border-white/10 bg-[#070C18] text-slate-300"
+      >
+        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.4fr)_1fr_1fr]">
+            <div>
+              <div
+                itemProp="name"
+                className="font-display text-lg font-bold tracking-tight text-white"
+              >
+                forklinx
+              </div>
+              <p
+                itemProp="description"
+                className="mt-2 max-w-sm text-xs leading-relaxed text-slate-300"
+              >
+                An independent second-order decision simulator helping founders, operators, and individuals rehearse high-stakes choices before committing.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-xs font-semibold text-white">Workspace</h2>
+              <ul className="mt-3 space-y-2 text-xs">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView('simulator')}
+                    className="text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    Decision Simulator
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView('atlas')}
+                    className="text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    Scenario Atlas
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView('rehearsal')}
+                    className="text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    Rehearsal Room
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView('calibration')}
+                    className="text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    Calibration Log
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="text-xs font-semibold text-white">Trust &amp; Support</h2>
+              <ul className="mt-3 space-y-2 text-xs">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setTrustSection('about')}
+                    className="text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    About &amp; Mission
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setTrustSection('methodology')}
+                    className="text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    Scoring Methodology
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setTrustSection('privacy')}
+                    className="text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    Privacy Policy
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setTrustSection('terms')}
+                    className="text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    Terms of Use
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setTrustSection('contact')}
+                    className="text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    Contact &amp; Support
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-5 text-xs text-slate-300 sm:flex-row sm:items-center">
+            <span>© {new Date().getFullYear()} forklinx · Independent decision workspace</span>
+            <span>Decision-support estimates only — not financial, legal, HR, or medical advice.</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

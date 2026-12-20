@@ -18,13 +18,13 @@ export function PreMortemPanel({
 }: PreMortemPanelProps) {
   return (
     <div data-testid="premortem-panel" className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-xl bg-[#0B1221] p-5 text-white">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-display text-base font-semibold text-slate-900">
+            <h2 className="font-display text-base font-bold text-white">
               Adversarial Pre-Mortem Audit
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-slate-300">
               Assume each path failed 12 months from today. Inspect what broke first and lock in observable tripwires.
             </p>
           </div>
@@ -52,7 +52,7 @@ export function PreMortemPanel({
                       <div className="font-mono text-sm font-semibold text-rose-700 tabular-nums">
                         {metrics.downsideExposure}%
                       </div>
-                      <div className="text-[11px] text-slate-500">Exposure</div>
+                      <div className="text-xs text-slate-600">Exposure</div>
                     </div>
                   )}
                 </div>
@@ -97,7 +97,7 @@ export function PreMortemPanel({
                               />
                             ) : (
                               <Square
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400"
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500"
                                 aria-hidden="true"
                               />
                             )}
@@ -123,7 +123,7 @@ export function PreMortemPanel({
               <button
                 type="button"
                 onClick={() => onCommitBranch(branch)}
-                className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
+                className="mt-5 min-h-[40px] w-full rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
               >
                 Commit to {branch.label}
               </button>

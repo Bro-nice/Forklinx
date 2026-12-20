@@ -137,32 +137,38 @@ export function RehearsalRoom({ scenario }: RehearsalRoomProps) {
   }
 
   return (
-    <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
-      <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="text-xs text-slate-500">
-              Stakeholder Rehearsal Room · {scenario.title}
+    <main id="main-content" className="flex-1">
+      <section className="obsidian-grid bg-[#070C18] text-white">
+        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div className="max-w-3xl">
+              <p className="text-xs font-medium text-sky-300">
+                Stakeholder Rehearsal Room · {scenario.title}
+              </p>
+              <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl [text-wrap:balance]">
+                Rehearse High-Stakes Conversations Before You Walk Into the Room
+              </h1>
+              <p className="mt-3 text-base leading-relaxed text-slate-300">
+                For negotiations, founder talks, and upward feedback: test how stakeholders respond to your framing and get scored on clarity, leverage, and rapport before the real exchange.
+              </p>
+              <p className="mt-2 text-xs text-slate-300">
+                Transcripts stay in memory for this session only and clear on refresh · AI pushback simulates plausible objections, not legal, HR, or therapy advice.
+              </p>
             </div>
-            <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900">
-              Test-Drive the Critical Conversation
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Practice your framing against realistic pushback and hidden concerns before having the real talk.
-            </p>
+            <button
+              type="button"
+              onClick={handleResetThread}
+              className="inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-lg border border-white/25 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/15 cursor-pointer whitespace-nowrap sm:self-auto"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset Conversation</span>
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleResetThread}
-            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:text-slate-900 cursor-pointer whitespace-nowrap"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reset Conversation</span>
-          </button>
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)_320px]">
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)_320px]">
         {/* Left: Stakeholder Roster */}
         <aside className="space-y-4">
           <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -197,7 +203,7 @@ export function RehearsalRoom({ scenario }: RehearsalRoomProps) {
                       />
                     </div>
                     <div className="mt-0.5 text-xs text-slate-600">{person.role}</div>
-                    <div className="mt-2 text-[11px] text-slate-500">
+                    <div className="mt-2 text-xs text-slate-600">
                       Posture: {person.attitude}
                     </div>
                   </button>
@@ -238,19 +244,19 @@ export function RehearsalRoom({ scenario }: RehearsalRoomProps) {
         {/* Center: Conversation Transcript */}
         <section
           aria-label="Rehearsal dialogue"
-          className="flex min-h-[520px] flex-col justify-between rounded-xl border border-slate-200 bg-white"
+          className="flex min-h-[540px] flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white"
         >
-          <div className="border-b border-slate-200 px-5 py-3.5">
-            <div className="flex items-center justify-between">
+          <div className="bg-[#0B1221] px-5 py-4 text-white">
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="text-sm font-semibold text-slate-900">
+                <div className="font-display text-base font-bold text-white">
                   {activeStakeholder.name}
                 </div>
-                <div className="text-xs text-slate-500">{activeStakeholder.role}</div>
+                <div className="text-xs text-slate-300">{activeStakeholder.role}</div>
               </div>
-              <div className="text-xs text-slate-600">
+              <div className="text-xs text-slate-300">
                 Current stance:{' '}
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-sky-300">
                   {turns[turns.length - 1]?.emotionalState || 'Engaged'}
                 </span>
               </div>
@@ -271,8 +277,8 @@ export function RehearsalRoom({ scenario }: RehearsalRoomProps) {
                   }`}
                 >
                   <div
-                    className={`mb-1 text-[11px] font-medium ${
-                      turn.role === 'user' ? 'text-blue-100' : 'text-slate-500'
+                    className={`mb-1 text-xs font-medium ${
+                      turn.role === 'user' ? 'text-blue-100' : 'text-slate-600'
                     }`}
                   >
                     {turn.role === 'user' ? 'You' : activeStakeholder.name}
@@ -340,16 +346,16 @@ export function RehearsalRoom({ scenario }: RehearsalRoomProps) {
                     }
                   }}
                   placeholder={`Respond to ${activeStakeholder.name}...`}
-                  className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+                  className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
                 />
               </div>
               <button
                 type="submit"
                 disabled={isSending || !draft.trim()}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-blue-700 px-4 text-xs font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer whitespace-nowrap"
               >
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Send</span>
+                <span>Send &amp; Get Coaching</span>
               </button>
             </form>
           </div>
@@ -395,6 +401,7 @@ export function RehearsalRoom({ scenario }: RehearsalRoomProps) {
             </div>
           )}
         </aside>
+        </div>
       </div>
     </main>
   );

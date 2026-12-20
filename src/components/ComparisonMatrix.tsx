@@ -20,18 +20,18 @@ export function ComparisonMatrix({
       data-testid="comparison-matrix"
       className="overflow-x-auto rounded-xl border border-slate-200 bg-white"
     >
-      <div className="border-b border-slate-200 px-5 py-4">
-        <h2 className="font-display text-base font-semibold text-slate-900">
+      <div className="bg-[#0B1221] px-5 py-4 text-white">
+        <h2 className="font-display text-base font-bold text-white">
           Branch Trade-Off Matrix
         </h2>
-        <p className="mt-0.5 text-xs text-slate-600">
+        <p className="mt-0.5 text-xs text-slate-300">
           Side-by-side comparison recalculated from your current assumption sliders.
         </p>
       </div>
 
       <table className="w-full min-w-[680px] border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+          <tr className="border-b border-slate-200 bg-slate-100/80 text-xs font-semibold text-slate-700">
             <th className="px-5 py-3">Strategic Path</th>
             <th className="px-4 py-3 text-right">Viability</th>
             <th className="px-4 py-3 text-right">Upside</th>

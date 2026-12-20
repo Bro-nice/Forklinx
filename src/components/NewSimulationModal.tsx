@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Globe, Loader2, X } from 'lucide-react';
 import type { Scenario, ScenarioCategory } from '../types/forkline';
 
@@ -48,6 +48,15 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
   const [useSearchGrounding, setUseSearchGrounding] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !isSubmitting) onClose();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isSubmitting, onClose]);
 
   if (!isOpen) return null;
 
@@ -99,6 +108,9 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
       aria-modal="true"
       aria-labelledby="new-sim-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
     >
       <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
@@ -110,14 +122,14 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
               Simulate a New Decision Fork
             </h2>
             <p className="mt-1 text-xs text-slate-600">
-              Describe any real choice, transition, or difficult conversation. forklinx will map 3 divergent timelines, second-order ripples, pre-mortem tripwires, and cast stakeholders.
+              Describe any real choice, transition, or tough conversation to generate 3 divergent paths (30d / 6m / 2y), failure pre-mortems, tripwires, and 2 stakeholders ready for live rehearsal.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close simulation modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -158,7 +170,7 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
               value={dilemma}
               onChange={(e) => setDilemma(e.target.value)}
               placeholder="e.g. Should I leave my full-time job to launch a hardware prototype with 9 months of savings?"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
 
@@ -175,7 +187,7 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
               value={contextNotes}
               onChange={(e) => setContextNotes(e.target.value)}
               placeholder="e.g. 12 months savings, 2 dependent family members, 10-day deadline"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
 
@@ -248,23 +260,28 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-slate-400 cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
-            >
-              {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-              <span>{isSubmitting ? 'Mapping Causal Graph...' : 'Run Simulation'}</span>
-            </button>
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs leading-snug text-slate-600">
+              No account required. Uncheck web grounding above to skip search queries. AI outputs are structured estimates, not guaranteed predictions.
+            </p>
+            <div className="flex items-center justify-end gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSubmitting}
+                className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-slate-400 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+              >
+                {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                <span>{isSubmitting ? 'Mapping 3 Decision Paths...' : 'Map My 3 Decision Paths'}</span>
+              </button>
+            </div>
           </div>
         </form>
       </div>
