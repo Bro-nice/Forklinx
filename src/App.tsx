@@ -1,12 +1,7 @@
-import { useEffect, useState } from 'react';
-import { CalibrationHub } from './components/CalibrationHub';
-import { NewSimulationModal } from './components/NewSimulationModal';
-import { RehearsalRoom } from './components/RehearsalRoom';
-import { ScenarioAtlas } from './components/ScenarioAtlas';
-import { ShareBriefModal } from './components/ShareBriefModal';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { BrandMark } from './components/BrandMark';
 import { SimulatorWorkspace } from './components/SimulatorWorkspace';
 import { TopBar, type WorkspaceView } from './components/TopBar';
-import { TrustModal, type TrustSection } from './components/TrustModal';
 import { SEED_CALIBRATIONS, SEED_SCENARIOS } from './data/seedScenarios';
 import {
   decodeShareBrief,
@@ -18,6 +13,25 @@ import type {
   DecisionBranch,
   Scenario,
 } from './types/forkline';
+
+const CalibrationHub = lazy(() =>
+  import('./components/CalibrationHub').then((m) => ({ default: m.CalibrationHub })),
+);
+const InfoPage = lazy(() =>
+  import('./components/InfoPage').then((m) => ({ default: m.InfoPage })),
+);
+const NewSimulationModal = lazy(() =>
+  import('./components/NewSimulationModal').then((m) => ({ default: m.NewSimulationModal })),
+);
+const RehearsalRoom = lazy(() =>
+  import('./components/RehearsalRoom').then((m) => ({ default: m.RehearsalRoom })),
+);
+const ScenarioAtlas = lazy(() =>
+  import('./components/ScenarioAtlas').then((m) => ({ default: m.ScenarioAtlas })),
+);
+const ShareBriefModal = lazy(() =>
+  import('./components/ShareBriefModal').then((m) => ({ default: m.ShareBriefModal })),
+);
 
 const STORAGE_KEYS = {
   scenarios: 'forkline_custom_scenarios_v1',
@@ -48,6 +62,26 @@ const VIEW_SEO: Record<WorkspaceView, { title: string; description: string }> = 
     description:
       'Track committed decisions, monitor early warning tripwires, and compare predicted viability against real 30-day outcomes to measure forecast bias.',
   },
+  about: {
+    title: 'About & Contact — Independent Decision Workspace | forklinx',
+    description:
+      'Learn what forklinx is built for, what it deliberately excludes, and reach support directly through our contact form.',
+  },
+  methodology: {
+    title: 'Scoring Methodology — Open Assumptions | forklinx',
+    description:
+      'Inspect how forklinx combines structured 3-branch scenario modeling with deterministic client-side formulas and sensitivity sliders.',
+  },
+  privacy: {
+    title: 'Privacy Policy — Local-First & Stateless AI | forklinx',
+    description:
+      'Understand how forklinx keeps data local in your browser, sends prompts once to Gemini with store: false, and supports easy cleanup.',
+  },
+  terms: {
+    title: 'Terms of Use — Decision-Support Scope | forklinx',
+    description:
+      'Read the terms of use for forklinx, covering decision-support scope, no guaranteed outcomes, free access, and acceptable use.',
+  },
 };
 
 const VIEW_PATHS: Record<WorkspaceView, string> = {
@@ -55,6 +89,10 @@ const VIEW_PATHS: Record<WorkspaceView, string> = {
   atlas: '/atlas',
   rehearsal: '/rehearsal',
   calibration: '/calibration',
+  about: '/about',
+  methodology: '/methodology',
+  privacy: '/privacy',
+  terms: '/terms',
 };
 
 function pathToView(pathname: string): WorkspaceView {
@@ -62,6 +100,10 @@ function pathToView(pathname: string): WorkspaceView {
   if (clean === '/atlas') return 'atlas';
   if (clean === '/rehearsal') return 'rehearsal';
   if (clean === '/calibration') return 'calibration';
+  if (clean === '/about') return 'about';
+  if (clean === '/methodology') return 'methodology';
+  if (clean === '/privacy') return 'privacy';
+  if (clean === '/terms') return 'terms';
   return 'simulator';
 }
 
@@ -96,7 +138,6 @@ export default function App() {
   const [selectedNodeId, setSelectedNodeId] = useState<string>('');
   const [isNewSimOpen, setIsNewSimOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const [trustSection, setTrustSection] = useState<TrustSection | null>(null);
   const [commitNotice, setCommitNotice] = useState<string | null>(null);
 
   // Merge custom user scenarios + seeded curated scenarios (deduplicated by id)
@@ -215,6 +256,20 @@ export default function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  function handleNavigatePath(targetPath: string) {
+    const [pathname, hash] = targetPath.split('#');
+    const view = pathToView(pathname || '/');
+    setActiveView(view);
+    if (hash) {
+      window.setTimeout(() => {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
 
   function handleSelectScenario(scenarioId: string) {
     setActiveScenarioId(scenarioId);
@@ -400,57 +455,76 @@ export default function App() {
           onOpenShare={() => setIsShareOpen(true)}
           onStartRehearsal={() => setActiveView('rehearsal')}
           onOpenNewSimulation={() => setIsNewSimOpen(true)}
-          onOpenAtlas={() => setActiveView('atlas')}
-          onOpenTrustSection={setTrustSection}
+          onOpenAtlas={() => handleNavigatePath('/atlas')}
+          onNavigatePath={handleNavigatePath}
         />
       )}
 
-      {activeView === 'atlas' && (
-        <ScenarioAtlas
-          scenarios={allScenarios}
-          activeScenarioId={activeScenario.id}
-          onSelectAndOpen={(id) => {
-            handleSelectScenario(id);
-            setActiveView('simulator');
-          }}
-          onDeleteScenario={handleDeleteScenario}
-          onOpenNewSimulation={() => setIsNewSimOpen(true)}
-        />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-[1440px] px-4 py-12 text-sm text-slate-600 sm:px-6 lg:px-8">
+            Loading view…
+          </div>
+        }
+      >
+        <div key={activeView} className="panel-enter flex flex-1 flex-col">
+          {activeView === 'atlas' && (
+            <ScenarioAtlas
+              scenarios={allScenarios}
+              activeScenarioId={activeScenario.id}
+              onSelectAndOpen={(id) => {
+                handleSelectScenario(id);
+                handleNavigatePath('/');
+              }}
+              onDeleteScenario={handleDeleteScenario}
+              onOpenNewSimulation={() => setIsNewSimOpen(true)}
+            />
+          )}
+
+          {activeView === 'rehearsal' && <RehearsalRoom scenario={activeScenario} />}
+
+          {activeView === 'calibration' && (
+            <CalibrationHub
+              entries={calibrations}
+              onToggleTripwire={handleToggleCalibrationTripwire}
+              onResolveEntry={handleResolveCalibration}
+              onOpenSimulator={(id) => {
+                handleSelectScenario(id);
+                handleNavigatePath('/');
+              }}
+              onGoToSimulator={() => handleNavigatePath('/')}
+            />
+          )}
+
+          {(activeView === 'about' ||
+            activeView === 'methodology' ||
+            activeView === 'privacy' ||
+            activeView === 'terms') && (
+            <InfoPage section={activeView} onNavigatePath={handleNavigatePath} />
+          )}
+        </div>
+      </Suspense>
+
+      {isNewSimOpen && (
+        <Suspense fallback={null}>
+          <NewSimulationModal
+            isOpen={isNewSimOpen}
+            onClose={() => setIsNewSimOpen(false)}
+            onCreated={handleCreatedScenario}
+          />
+        </Suspense>
       )}
 
-      {activeView === 'rehearsal' && <RehearsalRoom scenario={activeScenario} />}
-
-      {activeView === 'calibration' && (
-        <CalibrationHub
-          entries={calibrations}
-          onToggleTripwire={handleToggleCalibrationTripwire}
-          onResolveEntry={handleResolveCalibration}
-          onOpenSimulator={(id) => {
-            handleSelectScenario(id);
-            setActiveView('simulator');
-          }}
-          onGoToSimulator={() => setActiveView('simulator')}
-        />
+      {isShareOpen && (
+        <Suspense fallback={null}>
+          <ShareBriefModal
+            isOpen={isShareOpen}
+            scenario={activeScenario}
+            sliderValues={activeSliderValues}
+            onClose={() => setIsShareOpen(false)}
+          />
+        </Suspense>
       )}
-
-      <NewSimulationModal
-        isOpen={isNewSimOpen}
-        onClose={() => setIsNewSimOpen(false)}
-        onCreated={handleCreatedScenario}
-      />
-
-      <ShareBriefModal
-        isOpen={isShareOpen}
-        scenario={activeScenario}
-        sliderValues={activeSliderValues}
-        onClose={() => setIsShareOpen(false)}
-      />
-
-      <TrustModal
-        activeSection={trustSection}
-        onSelectSection={setTrustSection}
-        onClose={() => setTrustSection(null)}
-      />
 
       <footer
         itemScope
@@ -462,9 +536,10 @@ export default function App() {
             <div>
               <div
                 itemProp="name"
-                className="font-display text-lg font-bold tracking-tight text-white"
+                className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-white"
               >
-                forklinx
+                <BrandMark className="h-6 w-6 shrink-0" />
+                <span>forklinx</span>
               </div>
               <p
                 itemProp="description"
@@ -478,40 +553,52 @@ export default function App() {
               <h2 className="text-xs font-semibold text-white">Workspace</h2>
               <ul className="mt-3 space-y-2 text-xs">
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => setActiveView('simulator')}
-                    className="text-slate-300 hover:text-white cursor-pointer"
+                  <a
+                    href="/"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePath('/');
+                    }}
+                    className="text-slate-300 hover:text-white"
                   >
                     Decision Simulator
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => setActiveView('atlas')}
-                    className="text-slate-300 hover:text-white cursor-pointer"
+                  <a
+                    href="/atlas"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePath('/atlas');
+                    }}
+                    className="text-slate-300 hover:text-white"
                   >
                     Scenario Atlas
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => setActiveView('rehearsal')}
-                    className="text-slate-300 hover:text-white cursor-pointer"
+                  <a
+                    href="/rehearsal"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePath('/rehearsal');
+                    }}
+                    className="text-slate-300 hover:text-white"
                   >
                     Rehearsal Room
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => setActiveView('calibration')}
-                    className="text-slate-300 hover:text-white cursor-pointer"
+                  <a
+                    href="/calibration"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePath('/calibration');
+                    }}
+                    className="text-slate-300 hover:text-white"
                   >
                     Calibration Log
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>
@@ -520,49 +607,64 @@ export default function App() {
               <h2 className="text-xs font-semibold text-white">Trust &amp; Support</h2>
               <ul className="mt-3 space-y-2 text-xs">
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => setTrustSection('about')}
-                    className="text-slate-300 hover:text-white cursor-pointer"
+                  <a
+                    href="/about"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePath('/about');
+                    }}
+                    className="text-slate-300 hover:text-white"
                   >
                     About &amp; Mission
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => setTrustSection('methodology')}
-                    className="text-slate-300 hover:text-white cursor-pointer"
+                  <a
+                    href="/methodology"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePath('/methodology');
+                    }}
+                    className="text-slate-300 hover:text-white"
                   >
                     Scoring Methodology
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => setTrustSection('privacy')}
-                    className="text-slate-300 hover:text-white cursor-pointer"
+                  <a
+                    href="/privacy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePath('/privacy');
+                    }}
+                    className="text-slate-300 hover:text-white"
                   >
                     Privacy Policy
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => setTrustSection('terms')}
-                    className="text-slate-300 hover:text-white cursor-pointer"
+                  <a
+                    href="/terms"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePath('/terms');
+                    }}
+                    className="text-slate-300 hover:text-white"
                   >
                     Terms of Use
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => setTrustSection('contact')}
-                    className="text-slate-300 hover:text-white cursor-pointer"
+                  <a
+                    href="/about#contact"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigatePath('/about#contact');
+                    }}
+                    className="text-slate-300 hover:text-white"
                   >
                     Contact &amp; Support
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>

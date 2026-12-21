@@ -18,7 +18,7 @@ export function PreMortemPanel({
 }: PreMortemPanelProps) {
   return (
     <div data-testid="premortem-panel" className="space-y-4">
-      <div className="rounded-xl bg-[#0B1221] p-5 text-white">
+      <div className="obsidian-band rounded-xl p-5 text-white">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-display text-base font-bold text-white">
@@ -31,24 +31,24 @@ export function PreMortemPanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {branches.map((branch) => {
           const metrics = metricsByBranch[branch.id];
           return (
             <section
               key={branch.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5"
+              className="flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-5"
             >
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3.5">
-                  <div>
-                    <div className="text-xs text-slate-500">{branch.stance}</div>
-                    <h3 className="mt-0.5 font-display text-base font-semibold text-slate-900">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs text-slate-600">{branch.stance}</div>
+                    <h3 className="mt-0.5 font-display text-base font-bold leading-snug text-slate-900">
                       {branch.label}
                     </h3>
                   </div>
                   {metrics && (
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <div className="font-mono text-sm font-semibold text-rose-700 tabular-nums">
                         {metrics.downsideExposure}%
                       </div>
@@ -123,7 +123,7 @@ export function PreMortemPanel({
               <button
                 type="button"
                 onClick={() => onCommitBranch(branch)}
-                className="mt-5 min-h-[40px] w-full rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
+                className="mt-5 min-h-[44px] w-full rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
               >
                 Commit to {branch.label}
               </button>

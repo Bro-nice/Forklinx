@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckSquare, Square, Target } from 'lucide-react';
 import { computeCalibrationStats } from '../simulation/engine';
 import type { CalibrationEntry } from '../types/forkline';
+import { Reveal } from './Reveal';
 
 interface CalibrationHubProps {
   entries: CalibrationEntry[];
@@ -46,43 +47,60 @@ export function CalibrationHub({
 
           {/* 4-Column Executive KPI Strip */}
           <div className="mt-8 grid grid-cols-2 gap-6 border-t border-white/15 pt-7 lg:grid-cols-4">
-            <div>
-              <div className="text-xs text-slate-300">Committed Forks</div>
-              <div className="mt-1.5 font-mono text-3xl font-bold text-white tabular-nums">
-                {stats.totalCommitted}
+            <Reveal immediate delayMs={0} offsetY={8} durationMs={320}>
+              <div>
+                <div className="text-xs text-slate-300">Committed Forks</div>
+                <div className="mt-1.5 font-mono text-3xl font-bold text-white tabular-nums">
+                  {stats.totalCommitted}
+                </div>
+                <div className="mt-1 text-xs text-slate-300">
+                  Paths saved from Simulator
+                </div>
               </div>
-            </div>
-            <div>
-              <div className="text-xs text-slate-300">Resolved Checkpoints</div>
-              <div className="mt-1.5 font-mono text-3xl font-bold text-white tabular-nums">
-                {stats.resolvedCount}
+            </Reveal>
+            <Reveal immediate delayMs={45} offsetY={8} durationMs={320}>
+              <div>
+                <div className="text-xs text-slate-300">Resolved Checkpoints</div>
+                <div className="mt-1.5 font-mono text-3xl font-bold text-white tabular-nums">
+                  {stats.resolvedCount}
+                </div>
+                <div className="mt-1 text-xs text-slate-300">
+                  Decisions scored with real outcomes
+                </div>
               </div>
-            </div>
-            <div>
-              <div className="text-xs text-slate-300">Tripwire Monitoring</div>
-              <div className="mt-1.5 font-mono text-3xl font-bold text-sky-300 tabular-nums">
-                {stats.tripwireCheckRate}%
+            </Reveal>
+            <Reveal immediate delayMs={90} offsetY={8} durationMs={320}>
+              <div>
+                <div className="text-xs text-slate-300">Tripwire Monitoring</div>
+                <div className="mt-1.5 font-mono text-3xl font-bold text-teal-300 tabular-nums">
+                  {stats.tripwireCheckRate}%
+                </div>
+                <div className="mt-1 text-xs text-slate-300">
+                  Early warning signals checked
+                </div>
               </div>
-            </div>
-            <div>
-              <div className="text-xs text-slate-300">Prediction Bias</div>
-              <div className="mt-1.5 font-mono text-3xl font-bold text-white tabular-nums">
-                {stats.optimismBias === null
-                  ? 'Pending'
-                  : stats.optimismBias > 0
-                    ? `+${stats.optimismBias} pts`
-                    : `${stats.optimismBias} pts`}
+            </Reveal>
+            <Reveal immediate delayMs={135} offsetY={8} durationMs={320}>
+              <div>
+                <div className="text-xs text-slate-300">Prediction Bias</div>
+                <div className="mt-1.5 font-mono text-3xl font-bold text-white tabular-nums">
+                  {stats.optimismBias === null
+                    ? 'Pending'
+                    : stats.optimismBias > 0
+                      ? `+${stats.optimismBias} pts`
+                      : `${stats.optimismBias} pts`}
+                </div>
+                <div className="mt-1 text-xs text-slate-300">
+                  {stats.optimismBias === null
+                    ? 'Resolve 1 checkpoint to measure'
+                    : stats.optimismBias > 4
+                      ? 'Slightly optimistic vs reality'
+                      : stats.optimismBias < -4
+                        ? 'Slightly conservative vs reality'
+                        : 'Well calibrated'}
+                </div>
               </div>
-              <div className="mt-1 text-xs text-slate-300">
-                {stats.optimismBias === null
-                  ? 'Resolve 1 checkpoint to measure'
-                  : stats.optimismBias > 4
-                    ? 'Slightly optimistic vs reality'
-                    : stats.optimismBias < -4
-                      ? 'Slightly conservative vs reality'
-                      : 'Well calibrated'}
-              </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -256,7 +274,7 @@ export function CalibrationHub({
                           value={reflectionInput}
                           onChange={(e) => setReflectionInput(e.target.value)}
                           placeholder="e.g. Timeline slipped by 3 weeks, but the exit clause protected downside..."
-                          className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-700 focus:outline-none"
+                          className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-blue-700 focus:outline-none sm:text-xs"
                         />
                       </div>
                       <div className="flex justify-end gap-2">
@@ -293,14 +311,25 @@ export function CalibrationHub({
 
           <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
             <svg
-              viewBox="0 0 260 220"
+              viewBox="0 0 280 226"
               className="w-full"
               role="img"
               aria-label="Predicted viability versus actual outcome calibration scatter chart"
             >
+              {/* Y-Axis Label */}
+              <text
+                x={12}
+                y={106}
+                textAnchor="middle"
+                transform="rotate(-90 12 106)"
+                className="fill-slate-700 text-[10px] font-medium"
+              >
+                Actual Outcome (0–100)
+              </text>
+
               {/* Grid lines */}
               {[0, 25, 50, 75, 100].map((val) => {
-                const x = 32 + (val / 100) * 208;
+                const x = 48 + (val / 100) * 208;
                 const y = 188 - (val / 100) * 164;
                 return (
                   <g key={val}>
@@ -313,15 +342,15 @@ export function CalibrationHub({
                       strokeWidth="1"
                     />
                     <line
-                      x1={32}
+                      x1={48}
                       y1={y}
-                      x2={240}
+                      x2={256}
                       y2={y}
                       stroke="#E2E8F0"
                       strokeWidth="1"
                     />
                     <text
-                      x={26}
+                      x={42}
                       y={y + 3}
                       textAnchor="end"
                       className="fill-slate-600 font-mono text-[10px]"
@@ -342,9 +371,9 @@ export function CalibrationHub({
 
               {/* Perfect calibration diagonal */}
               <line
-                x1={32}
+                x1={48}
                 y1={188}
-                x2={240}
+                x2={256}
                 y2={24}
                 stroke="#94A3B8"
                 strokeDasharray="4 4"
@@ -353,7 +382,7 @@ export function CalibrationHub({
 
               {/* Data points */}
               {resolvedEntries.map((item) => {
-                const cx = 32 + (item.predictedViability / 100) * 208;
+                const cx = 48 + (item.predictedViability / 100) * 208;
                 const cy = 188 - (((item.actualOutcomeScore ?? 50) / 100) * 164);
                 return (
                   <g key={item.id}>
@@ -370,12 +399,12 @@ export function CalibrationHub({
               })}
 
               <text
-                x={136}
-                y={216}
+                x={152}
+                y={220}
                 textAnchor="middle"
-                className="fill-slate-600 text-[11px] font-medium"
+                className="fill-slate-700 text-[10px] font-medium"
               >
-                Predicted Viability
+                Predicted Viability (0–100)
               </text>
             </svg>
           </div>

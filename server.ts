@@ -300,6 +300,13 @@ const REHEARSE_SCHEMA = {
 
 async function startServer(): Promise<void> {
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
   app.use(compression());
   app.use(express.json({ limit: '1mb' }));
 
@@ -329,6 +336,10 @@ async function startServer(): Promise<void> {
       { loc: `${baseUrl}/atlas`, priority: '0.8' },
       { loc: `${baseUrl}/rehearsal`, priority: '0.8' },
       { loc: `${baseUrl}/calibration`, priority: '0.7' },
+      { loc: `${baseUrl}/about`, priority: '0.6' },
+      { loc: `${baseUrl}/methodology`, priority: '0.6' },
+      { loc: `${baseUrl}/privacy`, priority: '0.5' },
+      { loc: `${baseUrl}/terms`, priority: '0.5' },
     ];
     const xml = [
       '<?xml version="1.0" encoding="UTF-8"?>',
@@ -345,7 +356,10 @@ async function startServer(): Promise<void> {
   app.get('/api/state', async (_req, res) => {
     try {
       const store = await readStore();
-      res.json(store);
+      res.json({
+        scenarios: store.scenarios,
+        calibrations: store.calibrations,
+      });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load persisted state.' });
     }
@@ -404,9 +418,35 @@ async function startServer(): Promise<void> {
         res.status(404).json({ error: 'Calibration entry not found.' });
         return;
       }
-      store.calibrations[idx] = { ...store.calibrations[idx], ...req.body };
+      const existing = store.calibrations[idx];
+      const body = req.body as Partial<CalibrationEntry>;
+      const updated: CalibrationEntry = { ...existing };
+
+      if (body.status === 'active' || body.status === 'resolved') {
+        updated.status = body.status;
+      }
+      if (typeof body.actualOutcomeScore === 'number' && Number.isFinite(body.actualOutcomeScore)) {
+        updated.actualOutcomeScore = Math.max(0, Math.min(100, Math.round(body.actualOutcomeScore)));
+      }
+      if (typeof body.reflection === 'string') {
+        updated.reflection = body.reflection.trim().slice(0, 2000);
+      }
+      if (Array.isArray(body.tripwires)) {
+        updated.tripwires = body.tripwires
+          .filter((tw): tw is CalibrationEntry['tripwires'][number] =>
+            Boolean(tw) && typeof tw.id === 'string' && typeof tw.signal === 'string' && typeof tw.checked === 'boolean',
+          )
+          .slice(0, 20)
+          .map((tw) => ({
+            id: tw.id.slice(0, 80),
+            signal: tw.signal.slice(0, 300),
+            checked: tw.checked,
+          }));
+      }
+
+      store.calibrations[idx] = updated;
       await writeStore(store);
-      res.json({ entry: store.calibrations[idx] });
+      res.json({ entry: updated });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to update calibration entry.' });
     }
@@ -657,9 +697,20 @@ async function startServer(): Promise<void> {
     app.get('/api/*', (_req, res) => {
       res.status(404).json({ error: 'API endpoint not found.' });
     });
-    app.get('*', (_req, res) => {
+    const indexHtmlPath = path.join(distDir, 'index.html');
+    const rawIndexHtml = hasDistBuild ? await fs.readFile(indexHtmlPath, 'utf8') : '';
+    app.get('*', (req, res) => {
       res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(path.join(distDir, 'index.html'));
+      const configuredBase = (process.env.APP_URL || '').replace(/\/+$/, '');
+      if (rawIndexHtml && configuredBase) {
+        const currentUrl = `${configuredBase}${req.path === '/' ? '/' : req.path}`;
+        const html = rawIndexHtml
+          .replaceAll('https://forklinx.ai.studio/og-image.jpg', `${configuredBase}/og-image.jpg`)
+          .replace('content="https://forklinx.ai.studio/"', `content="${currentUrl}"`);
+        res.type('html').send(html);
+        return;
+      }
+      res.sendFile(indexHtmlPath);
     });
   } else {
     const { createServer: createViteServer } = await import('vite');

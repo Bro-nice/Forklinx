@@ -107,7 +107,7 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
       role="dialog"
       aria-modal="true"
       aria-labelledby="new-sim-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
@@ -164,13 +164,16 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
             >
               What decision or fork are you facing?
             </label>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              Do not paste passwords or IDs. Your text is sent once to Gemini (<span className="font-mono">store: false</span>) to build the paths; results stay in your browser&apos;s <span className="font-mono">localStorage</span>.
+            </p>
             <textarea
               id="dilemma-input"
               rows={3}
               value={dilemma}
               onChange={(e) => setDilemma(e.target.value)}
               placeholder="e.g. Should I leave my full-time job to launch a hardware prototype with 9 months of savings?"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-500 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20 sm:text-sm"
             />
           </div>
 
@@ -187,7 +190,7 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
               value={contextNotes}
               onChange={(e) => setContextNotes(e.target.value)}
               placeholder="e.g. 12 months savings, 2 dependent family members, 10-day deadline"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-base text-slate-900 placeholder:text-slate-500 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20 sm:text-sm"
             />
           </div>
 
@@ -203,7 +206,7 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
                 id="category-select"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ScenarioCategory)}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-blue-700 focus:outline-none sm:text-sm"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -224,7 +227,7 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
                 id="horizon-select"
                 value={horizonLabel}
                 onChange={(e) => setHorizonLabel(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-blue-700 focus:outline-none sm:text-sm"
               >
                 <option value="12 Months">12 Months</option>
                 <option value="24 Months">24 Months</option>
@@ -279,7 +282,7 @@ export function NewSimulationModal({ isOpen, onClose, onCreated }: NewSimulation
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-blue-700 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
                 {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-                <span>{isSubmitting ? 'Mapping 3 Decision Paths...' : 'Map My 3 Decision Paths'}</span>
+                <span>{isSubmitting ? 'Running Simulation...' : 'Run Simulation'}</span>
               </button>
             </div>
           </div>

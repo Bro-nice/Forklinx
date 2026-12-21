@@ -1,4 +1,8 @@
 import type { CalibrationEntry, Scenario } from '../types/forkline';
+import careerCrossroadsImg from '../assets/images/archetype_career_crossroads_1797604676959.jpg';
+import startupPivotImg from '../assets/images/archetype_startup_pivot_1797604679133.jpg';
+import negotiationTableImg from '../assets/images/archetype_negotiation_table_1797604680445.jpg';
+import cityRelocationImg from '../assets/images/archetype_city_relocation_1797604681098.jpg';
 
 export const SEED_SCENARIOS: Scenario[] = [
   {
@@ -10,7 +14,7 @@ export const SEED_SCENARIOS: Scenario[] = [
     contextNotes:
       'Two founders have prior exits in industrial automation; 14 months of seed runway remaining; two paid factory pilots pending Q2 signature.',
     horizonLabel: '24 Months',
-    coverImage: '/src/assets/images/archetype_career_crossroads_1797604676959.jpg',
+    coverImage: careerCrossroadsImg,
     isSeeded: true,
     createdAt: '2026-12-10T09:00:00.000Z',
     variables: [
@@ -274,7 +278,7 @@ export const SEED_SCENARIOS: Scenario[] = [
     contextNotes:
       '4-person product team; 11 months of cash; two design partners have signed LOIs contingent on SOC2 + SSO delivery within 16 weeks.',
     horizonLabel: '18 Months',
-    coverImage: '/src/assets/images/archetype_startup_pivot_1797604679133.jpg',
+    coverImage: startupPivotImg,
     isSeeded: true,
     createdAt: '2026-12-08T14:30:00.000Z',
     variables: [
@@ -499,7 +503,7 @@ export const SEED_SCENARIOS: Scenario[] = [
     contextNotes:
       'Product launches in 6 weeks; equity documents are drafted but final vesting schedule has not been executed yet.',
     horizonLabel: '12 Months',
-    coverImage: '/src/assets/images/archetype_negotiation_table_1797604680445.jpg',
+    coverImage: negotiationTableImg,
     isSeeded: true,
     createdAt: '2026-12-05T11:15:00.000Z',
     variables: [
@@ -671,7 +675,7 @@ export const SEED_SCENARIOS: Scenario[] = [
     contextNotes:
       'Saves ~$3,400/month in housing/living costs; two anchor US retainers represent 80% of income; minimal local Portuguese network so far.',
     horizonLabel: '18 Months',
-    coverImage: '/src/assets/images/archetype_city_relocation_1797604681098.jpg',
+    coverImage: cityRelocationImg,
     isSeeded: true,
     createdAt: '2026-12-01T08:00:00.000Z',
     variables: [

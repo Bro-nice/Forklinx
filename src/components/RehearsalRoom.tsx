@@ -17,10 +17,10 @@ function MetricGauge({ label, value }: { label: string; value: number }) {
       </div>
       <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
         <div
-          className={`h-full rounded-full transition-all duration-200 ${
-            value >= 75 ? 'bg-emerald-600' : value >= 50 ? 'bg-blue-700' : 'bg-amber-600'
+          className={`h-full w-full origin-left rounded-full transition-transform duration-200 ease-out ${
+            value >= 75 ? 'bg-emerald-600' : value >= 50 ? 'bg-[#034255]' : 'bg-amber-600'
           }`}
-          style={{ width: `${Math.max(5, Math.min(100, value))}%` }}
+          style={{ transform: `scaleX(${Math.max(0.05, Math.min(1, value / 100))})` }}
         />
       </div>
     </div>

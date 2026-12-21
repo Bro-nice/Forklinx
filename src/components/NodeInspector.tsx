@@ -1,4 +1,4 @@
-import { ExternalLink, GitBranch, Lock, MessageSquare, RotateCcw } from 'lucide-react';
+import { ExternalLink, GitBranch, Lock, MessageSquare, RotateCcw, X } from 'lucide-react';
 import type {
   BranchMetrics,
   ConsequenceNode,
@@ -13,6 +13,7 @@ interface NodeInspectorProps {
   metrics?: BranchMetrics;
   sources?: GroundedSource[];
   onStartRehearsal: () => void;
+  onClose?: () => void;
 }
 
 const HORIZON_NAMES: Record<string, string> = {
@@ -64,10 +65,10 @@ function ImpactBar({ label, value, invertRisk = false }: { label: string; value:
       </div>
       <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
         <div
-          className={`h-full rounded-full transition-all duration-200 ${
+          className={`h-full w-full origin-left rounded-full transition-transform duration-200 ease-out ${
             isPositive ? 'bg-emerald-600' : 'bg-rose-600'
           }`}
-          style={{ width: `${Math.max(8, normalized)}%` }}
+          style={{ transform: `scaleX(${Math.max(0.08, normalized / 100)})` }}
         />
       </div>
     </div>
@@ -80,6 +81,7 @@ export function NodeInspector({
   metrics,
   sources,
   onStartRehearsal,
+  onClose,
 }: NodeInspectorProps) {
   const liveProb = metrics?.nodeProbabilities[node.id] ?? node.baseProbability;
   const probDelta = liveProb - node.baseProbability;
@@ -92,12 +94,24 @@ export function NodeInspector({
       data-testid="node-inspector"
       className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
     >
-      {/* Dramatic Obsidian Header Readout */}
-      <div className="bg-[#0B1221] p-5 text-white">
-        <div className="flex items-center gap-2 text-xs text-slate-300">
-          <span className="truncate">{branch.label}</span>
-          <span aria-hidden="true">·</span>
-          <span className="whitespace-nowrap">{HORIZON_NAMES[node.horizon] ?? node.horizon}</span>
+      {/* Dramatic Obsidian-Teal Header Readout */}
+      <div className="obsidian-band p-5 text-white">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-300">
+            <span className="truncate">{branch.label}</span>
+            <span aria-hidden="true">·</span>
+            <span className="whitespace-nowrap">{HORIZON_NAMES[node.horizon] ?? node.horizon}</span>
+          </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close node inspector"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         <h2 className="mt-2 font-display text-xl font-bold leading-snug text-white">

@@ -1,7 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, Plus, X } from 'lucide-react';
+import { BrandMark } from './BrandMark';
 
-export type WorkspaceView = 'simulator' | 'atlas' | 'rehearsal' | 'calibration';
+export type WorkspaceView =
+  | 'simulator'
+  | 'atlas'
+  | 'rehearsal'
+  | 'calibration'
+  | 'about'
+  | 'methodology'
+  | 'privacy'
+  | 'terms';
 
 interface TopBarProps {
   activeView: WorkspaceView;
@@ -9,15 +18,16 @@ interface TopBarProps {
   onOpenNewSimulation: () => void;
 }
 
-const NAV_ITEMS: Array<{ id: WorkspaceView; label: string }> = [
-  { id: 'simulator', label: 'Simulator' },
-  { id: 'atlas', label: 'Atlas' },
-  { id: 'rehearsal', label: 'Rehearsal' },
-  { id: 'calibration', label: 'Calibration' },
+const NAV_ITEMS: Array<{ id: WorkspaceView; href: string; label: string }> = [
+  { id: 'simulator', href: '/', label: 'Simulator' },
+  { id: 'atlas', href: '/atlas', label: 'Atlas' },
+  { id: 'rehearsal', href: '/rehearsal', label: 'Rehearsal' },
+  { id: 'calibration', href: '/calibration', label: 'Calibration' },
 ];
 
 export function TopBar({ activeView, onNavigate, onOpenNewSimulation }: TopBarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const progressRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -28,6 +38,44 @@ export function TopBar({ activeView, onNavigate, onOpenNewSimulation }: TopBarPr
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
 
+  // Passive rAF scroll progress bar with cached maxScroll (no forced reflow during scroll)
+  useEffect(() => {
+    let rafId = 0;
+    let maxScroll = 0;
+
+    const measure = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (progressRef.current) {
+        const ratio = maxScroll > 24 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        progressRef.current.style.transform = `scaleX(${ratio})`;
+      }
+    };
+
+    const updateProgress = () => {
+      rafId = 0;
+      const el = progressRef.current;
+      if (!el) return;
+      const ratio = maxScroll > 24 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      el.style.transform = `scaleX(${ratio})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(document.body);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', measure);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [activeView]);
+
   const handleSelectView = (view: WorkspaceView) => {
     onNavigate(view);
     setMobileMenuOpen(false);
@@ -36,21 +84,27 @@ export function TopBar({ activeView, onNavigate, onOpenNewSimulation }: TopBarPr
   const isHeroCtaVisible = activeView === 'simulator' || activeView === 'atlas';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070C18]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-teal-200/15 bg-[#070C18]">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single wordmark */}
         <a
-          href="#simulator"
+          href="/"
           onClick={(e) => {
             e.preventDefault();
             handleSelectView('simulator');
           }}
-          className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-sm py-2"
+          className="group inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 rounded-md py-1.5"
         >
-          forklinx
+          <BrandMark className="h-8 w-8 shrink-0 transition-transform duration-200 ease-out group-hover:scale-[1.06]" />
+          <span className="font-display text-[21px] font-bold leading-none tracking-[-0.03em] text-white transition-opacity duration-200 group-hover:opacity-95">
+            fork
+            <span className="bg-gradient-to-r from-teal-200 via-cyan-200 to-sky-300 bg-clip-text text-transparent">
+              linx
+            </span>
+          </span>
         </a>
 
-        {/* Zone 2: 4 concise single-line nav links */}
+        {/* Zone 2: 4 concise crawlable single-line nav links */}
         <nav
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-8"
@@ -58,25 +112,28 @@ export function TopBar({ activeView, onNavigate, onOpenNewSimulation }: TopBarPr
           {NAV_ITEMS.map((item) => {
             const isActive = activeView === item.id;
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => handleSelectView(item.id)}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSelectView(item.id);
+                }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative inline-flex min-h-[44px] items-center text-sm font-medium tracking-[0.01em] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-sm cursor-pointer ${
+                className={`relative inline-flex min-h-[44px] items-center text-sm font-medium tracking-[0.01em] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-sm ${
                   isActive
                     ? 'text-white'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
                 {item.label}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[10px] h-0.5 bg-sky-400"
-                  />
-                )}
-              </button>
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 -bottom-[10px] h-0.5 bg-gradient-to-r from-teal-300 to-sky-400 transition-transform duration-200 ease-out origin-left ${
+                    isActive ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                />
+              </a>
             );
           })}
         </nav>
@@ -130,24 +187,37 @@ export function TopBar({ activeView, onNavigate, onOpenNewSimulation }: TopBarPr
               const isActive = activeView === item.id;
               return (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView(item.id)}
+                  <a
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleSelectView(item.id);
+                    }}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`flex min-h-[44px] w-full items-center rounded-lg px-3.5 text-sm font-medium transition-colors cursor-pointer ${
+                    className={`flex min-h-[44px] w-full items-center rounded-lg px-3.5 text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-sky-500/15 text-sky-300 font-semibold'
                         : 'text-slate-200 hover:bg-white/5 hover:text-white'
                     }`}
                   >
                     {item.label}
-                  </button>
+                  </a>
                 </li>
               );
             })}
           </ul>
         </nav>
       )}
+      {/* Hairline scroll-progress indicator driven via rAF + scaleX */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
+      >
+        <div
+          ref={progressRef}
+          className="scroll-progress-bar h-full w-full bg-gradient-to-r from-[#0a8da8] via-teal-300 to-sky-400"
+        />
+      </div>
     </header>
   );
 }

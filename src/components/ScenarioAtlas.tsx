@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Compass, Plus, Search, Trash2 } from 'lucide-react';
 import type { Scenario, ScenarioCategory } from '../types/forkline';
+import { Reveal } from './Reveal';
 
 interface ScenarioAtlasProps {
   scenarios: Scenario[];
@@ -114,7 +115,7 @@ export function ScenarioAtlas({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search dilemmas..."
-                  className="min-h-[44px] w-full rounded-lg border border-white/20 bg-white/10 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-300 focus:border-sky-400 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400/30 sm:w-60"
+                  className="min-h-[44px] w-full rounded-lg border border-white/20 bg-white/10 py-2 pl-9 pr-3 text-base text-white placeholder:text-slate-300 focus:border-sky-400 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400/30 sm:w-60 sm:text-sm"
                 />
               </div>
 
@@ -124,7 +125,7 @@ export function ScenarioAtlas({
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-white px-5 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-sky-100 cursor-pointer whitespace-nowrap"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Simulate My Decision</span>
+                <span>Simulate a Decision</span>
               </button>
             </div>
           </div>
@@ -143,7 +144,7 @@ export function ScenarioAtlas({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setCategoryFilter(cat)}
-                  className={`min-h-[38px] rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[44px] rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-white text-slate-950'
                       : 'bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white'
@@ -182,7 +183,7 @@ export function ScenarioAtlas({
                 onClick={onOpenNewSimulation}
                 className="min-h-[44px] rounded-lg bg-slate-950 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
               >
-                Simulate My Decision
+                Simulate a Decision
               </button>
             </div>
           </section>
@@ -192,15 +193,20 @@ export function ScenarioAtlas({
               filtered.length > 4 ? 'xl:grid-cols-3' : ''
             }`}
           >
-            {filtered.map((scenario) => {
+            {filtered.map((scenario, idx) => {
               const isActive = scenario.id === activeScenarioId;
               return (
-                <article
+                <Reveal
                   key={scenario.id}
-                  className={`group flex flex-col justify-between overflow-hidden rounded-xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-                    isActive ? 'border-slate-900 ring-1 ring-slate-900' : 'border-slate-200 hover:border-slate-400'
-                  }`}
+                  delayMs={Math.min(idx, 5) * 45}
+                  offsetY={10}
+                  durationMs={360}
                 >
+                  <article
+                    className={`group flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-white transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(7,12,24,0.22)] ${
+                      isActive ? 'border-[#034255] ring-1 ring-[#034255]' : 'border-slate-200 hover:border-slate-400'
+                    }`}
+                  >
                   <div>
                     <ScenarioArtwork scenario={scenario} />
                     <div className="p-6">
@@ -209,7 +215,10 @@ export function ScenarioAtlas({
                           {scenario.branches.length} branches
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span>{scenario.stakeholders.length} stakeholders</span>
+                        <span>
+                          {scenario.stakeholders.length}{' '}
+                          {scenario.stakeholders.length === 1 ? 'stakeholder' : 'stakeholders'}
+                        </span>
                         {isActive && (
                           <>
                             <span aria-hidden="true">·</span>
@@ -231,7 +240,7 @@ export function ScenarioAtlas({
                     <button
                       type="button"
                       onClick={() => onSelectAndOpen(scenario.id)}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 text-sm font-semibold text-slate-950 hover:text-blue-700 cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-slate-950 hover:text-blue-700 cursor-pointer"
                     >
                       <span>Open in Simulator</span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -242,7 +251,7 @@ export function ScenarioAtlas({
                         type="button"
                         onClick={() => onDeleteScenario(scenario.id)}
                         aria-label={`Delete ${scenario.title}`}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Delete</span>
@@ -250,6 +259,7 @@ export function ScenarioAtlas({
                     )}
                   </div>
                 </article>
+                </Reveal>
               );
             })}
           </div>
